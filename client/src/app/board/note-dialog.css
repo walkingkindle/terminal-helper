@@ -113,6 +113,11 @@ dialog::backdrop {
   color: var(--text-2);
 }
 
+.tag.generic {
+  color: var(--generic);
+  font-weight: 600;
+}
+
 .asked {
   max-width: 100%;
   overflow: hidden;

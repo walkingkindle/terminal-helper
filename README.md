@@ -6,7 +6,7 @@ Ask how to do something in the terminal and get the command for **your** setup, 
 - **Set your machine once.** Linux + distro, macOS, or Windows with PowerShell / cmd / Git Bash / WSL, plus free-text extras ("I use yay for the AUR"). Every answer is written for it, so you never type "on Arch…".
 - **Code too.** Flip the composer from **Terminal** to **Code** and pick a language (Python, JavaScript, TypeScript, Java, C#, C++, C, Go, Rust, PHP, Ruby, Kotlin, Swift, Dart, SQL, Lua, R, Haskell, or type another). Ask "read a file line by line" and you get just the idiomatic snippet in that language. Verbose, Explain and Pin work the same; code notes take the language's color.
 - **Concise by default.** Just the command, a short label only when there are steps. Turn on **Verbose** to learn: a sentence on what the command does, then a man-page style line for every flag, argument and operator. Or hit **Explain** on any single command.
-- **Pin → sticky note.** The note lands on the board above the answer. Click a note's command to copy it; click the note to edit it, recolor it, add your own notes, or explain it.
+- **Pin → sticky note.** The note lands on the board above the answer. Click a note's command to copy it; click the note to edit it, recolor it, add your own notes, or explain it. **Generic** pins a reusable version instead, with `<placeholders>` in place of your paths, hosts and names, as a purple note marked Generic.
 - **Your choice of AI.** Claude or OpenAI with your own API key, or a model running on your own computer (Ollama, LM Studio…). Switch any time in Settings; each keeps its own key and model.
 - **Self-hosted.** Everyone runs their own copy on their own computer. No accounts, nothing on the web: notes and keys live in a folder on your machine.
 
@@ -18,7 +18,7 @@ Ask how to do something in the terminal and get the command for **your** setup, 
 | `server/` | ASP.NET Core 10 minimal API. Holds the keys, builds the prompt, calls the chosen AI and streams the answer to the browser over server-sent events. In production it also serves the built client |
 | AI | **Claude** through the official Anthropic C# SDK, `claude-haiku-5-5` by default ($0.10 / $0.50 per million input / output tokens, thinking off, effort `low`). **OpenAI** and **local models** through the chat completions API that OpenAI defined and local servers copy, `gpt-5.4-mini` by default for OpenAI ($0.75 / $4.50). An answer is a few hundred tokens: a tiny fraction of a cent, or free on your own machine |
 
-Every provider is asked for the same structured JSON (`command`, `label`, `where`, `explanation`, `parts`), enforced with a JSON schema. The client parses the stream as it arrives, so commands appear token by token, and pinning keeps the exact command with its breakdown. The system prompt is in [`server/TerminalHelper.Api/Assistant/Prompts.cs`](server/TerminalHelper.Api/Assistant/Prompts.cs).
+Every provider is asked for the same structured JSON (`command`, `label`, `where`, `generic`, `genericLabel`, `explanation`, `parts`), enforced with a JSON schema. The client parses the stream as it arrives, so commands appear token by token, and pinning keeps the exact command with its breakdown. The system prompt is in [`server/TerminalHelper.Api/Assistant/Prompts.cs`](server/TerminalHelper.Api/Assistant/Prompts.cs).
 
 ## Run it as a desktop app
 

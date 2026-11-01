@@ -12,19 +12,18 @@
   align-items: baseline;
   gap: 8px;
   margin-bottom: 8px;
-  font-size: 14px;
+  font-size: 13px;
 }
 
 .prompt {
-  color: var(--accent);
+  color: var(--text-3);
   font-family: var(--mono);
-  font-weight: 700;
 }
 
 .q-text {
   flex: 1;
   min-width: 0;
-  font-weight: 500;
+  color: var(--text-2);
   overflow-wrap: anywhere;
 }
 
@@ -34,12 +33,16 @@
   font-size: 12px;
 }
 
+/* The bar marks where the answer starts, so the eye skips the question above it. */
 .a {
-  padding-left: 18px;
+  padding: 2px 0 2px 14px;
+  border-left: 2px solid var(--accent);
 }
 
 .a-text {
   margin: 0 0 8px;
+  font-size: 15px;
+  font-weight: 500;
 }
 
 .item + .item {
@@ -83,8 +86,8 @@
   padding: 7px 6px 7px 14px;
   border-radius: 8px;
   background: var(--bg);
-  box-shadow: inset 0 0 0 1px var(--border);
-  font-size: 14px;
+  box-shadow: inset 0 0 0 1px var(--border-strong);
+  font-size: 15px;
   line-height: 1.6;
 }
 
@@ -103,6 +106,11 @@
 
 .pin.on {
   color: var(--accent);
+}
+
+.pin.generic:not(:disabled),
+.pin.generic.on {
+  color: var(--generic);
 }
 
 .explanation {
@@ -170,7 +178,7 @@
 
 @media (max-width: 640px) {
   .a {
-    padding-left: 0;
+    padding-left: 10px;
   }
 
   .code {

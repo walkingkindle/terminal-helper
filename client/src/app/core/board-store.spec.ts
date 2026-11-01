@@ -163,6 +163,20 @@ describe('BoardStore', () => {
     expect(board.filtered().map((n) => n.label)).toEqual(['SSH']);
   });
 
+  it('keeps a generic pin apart from the regular pin of the same command', async () => {
+    const board = await start();
+    board.add({ label: 'Run', command: './foo.AppImage', env: '', origin: 't:0' });
+    const generic = board.add({ label: 'Run', command: '<path/to/file>', env: '', origin: 't:0:generic', generic: true });
+
+    expect(generic.color).toBe('purple');
+    expect(board.findByOrigin('t:0')?.command).toBe('./foo.AppImage');
+
+    board.removeByOrigin('t:0');
+    expect(board.notes().map((n) => n.command)).toEqual(['<path/to/file>']);
+    expect(toNote(generic)?.generic).toBe(true);
+    expect(toNote({ command: 'pwd' })?.generic).toBe(false);
+  });
+
   it('can undo a delete, back in the same place', async () => {
     const board = await start();
     board.add({ label: 'A', command: 'a', env: '' });

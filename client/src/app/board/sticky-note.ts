@@ -28,6 +28,9 @@ const TILTS = [-1.4, -0.8, -0.3, 0.4, 0.9, 1.3];
       <p class="memo">{{ note().memo }}</p>
     }
     <div class="foot">
+      @if (note().generic) {
+        <span class="generic" title="Generic pin: placeholders instead of your exact arguments">Generic</span>
+      }
       @if (note().env) {
         <span class="env">{{ note().env }}</span>
       }

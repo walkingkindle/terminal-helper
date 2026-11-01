@@ -40,6 +40,17 @@ export class TurnView {
     return this.board.origins().has(this.origin(index));
   }
 
+  protected isGenericPinned(index: number) {
+    return this.board.origins().has(this.genericOrigin(index));
+  }
+
+  /** Only once the template has fully arrived, and only if it differs from the command itself. */
+  protected canPinGeneric(index: number, command: CommandItem) {
+    const turn = this.turn();
+    const complete = turn.status === 'done' || index < turn.answer.commands.length - 1;
+    return complete && !!command.generic && command.generic !== command.command;
+  }
+
   protected async copy(index: number, command: string) {
     if (await copyText(command)) {
       this.copied.set(index);
@@ -70,7 +81,28 @@ export class TurnView {
     });
   }
 
+  /** The question and any breakdown stay behind: they quote the specifics this pin leaves out. */
+  protected toggleGenericPin(index: number, command: CommandItem) {
+    const origin = this.genericOrigin(index);
+    if (this.isGenericPinned(index)) {
+      this.board.removeByOrigin(origin);
+      return;
+    }
+    this.board.add({
+      label: command.genericLabel || command.label,
+      command: command.generic,
+      where: command.where,
+      env: this.turn().env,
+      origin,
+      generic: true,
+    });
+  }
+
   private origin(index: number) {
     return `${this.turn().id}:${index}`;
+  }
+
+  private genericOrigin(index: number) {
+    return `${this.origin(index)}:generic`;
   }
 }

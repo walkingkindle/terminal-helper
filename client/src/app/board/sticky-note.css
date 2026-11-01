@@ -157,6 +157,12 @@
   white-space: nowrap;
 }
 
+.generic {
+  flex: none;
+  color: var(--generic);
+  font-weight: 600;
+}
+
 .explained {
   display: inline-flex;
   align-items: center;

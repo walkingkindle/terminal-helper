@@ -46,6 +46,9 @@
           (keydown.enter)="$any($event.target).blur()"
         />
         <div class="meta">
+          @if (n.generic) {
+            <span class="tag generic" title="Generic pin: placeholders instead of your exact arguments">Generic</span>
+          }
           @if (n.env) {
             <span class="tag">{{ n.env }}</span>
           }

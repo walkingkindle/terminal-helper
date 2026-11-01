@@ -54,6 +54,25 @@ public sealed class PromptTests
         Assert.Equal(Prompts.Ask(env, verbose: false), Prompts.Ask(env, verbose: false, language: "  "));
     }
 
+    [Fact]
+    public void Every_command_comes_with_a_generic_version()
+    {
+        var command = Schemas.Answer.GetProperty("properties").GetProperty("commands").GetProperty("items");
+
+        var required = command.GetProperty("required").EnumerateArray().Select(r => r.GetString()).ToList();
+        var env = new EnvironmentInfo("Linux", null, "bash", null);
+        var prompt = Prompts.Ask(env, verbose: false);
+        var code = Prompts.Ask(env, verbose: false, language: "Python");
+
+        foreach (var field in new[] { "generic", "genericLabel" })
+        {
+            Assert.True(command.GetProperty("properties").TryGetProperty(field, out _));
+            Assert.Contains(field, required);
+            Assert.Contains($"- {field}:", prompt);
+            Assert.Contains($"- {field}: repeat", code);
+        }
+    }
+
     [Theory]
     [InlineData("/main-5Q6WQZHN.js", true)]
     [InlineData("/chunk-ABCD1234.js", true)]

@@ -24,6 +24,8 @@ public static class Prompts
         - command: exactly what to paste and run.
         - label: a 2–6 word name for a sticky note, e.g. "Print working directory".
         - where: only when it runs somewhere other than their shell, e.g. "on the Windows host, admin PowerShell"; otherwise "".
+        - generic: the same command as a reusable template. Every value specific to them or to this one time (paths, file and folder names, hosts, usernames, package names, URLs, versions) becomes an angle-bracket placeholder named for what goes there; the program, subcommands, flags and operators stay. E.g. chmod +x ~/Downloads/Foo-1.2.AppImage becomes chmod +x <path/to/file>. If nothing in it is specific to them, repeat the command exactly.
+        - genericLabel: the label without their specifics, e.g. "Install a package" for "Install Firefox". The same as label if it has none.
         - answer: "" unless a few words are genuinely needed (a yes/no, or why something can't work).
         - note: "" unless there's a real gotcha (destroys data, needs root/admin, can't be undone). One short line.
 
@@ -66,6 +68,8 @@ public static class Prompts
         - command: the code, exactly what to paste, with real line breaks and indentation.
         - label: a 2–6 word name for a sticky note, e.g. "Read file line by line".
         - where: only when it needs something outside the snippet: a package to install (with the install command), the file it goes in, or a minimum version; otherwise "".
+        - generic: repeat the code exactly.
+        - genericLabel: repeat the label.
         - answer: "" unless a few words are genuinely needed (a yes/no, or why something can't work).
         - note: "" unless there's a real gotcha (mutates in place, blocks the thread, not thread-safe, deprecated). One short line.
 
@@ -170,10 +174,12 @@ public static class Schemas
                   "command": { "type": "string" },
                   "label": { "type": "string" },
                   "where": { "type": "string" },
+                  "generic": { "type": "string" },
+                  "genericLabel": { "type": "string" },
                   "explanation": { "type": "string" },
                   "parts": {{Parts}}
                 },
-                "required": ["command", "label", "where", "explanation", "parts"],
+                "required": ["command", "label", "where", "generic", "genericLabel", "explanation", "parts"],
                 "additionalProperties": false
               }
             },

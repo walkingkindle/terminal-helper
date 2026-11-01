@@ -53,6 +53,24 @@
           >
             <app-icon name="pin" [size]="13" [filled]="isPinned(i)" /> {{ isPinned(i) ? 'Pinned' : 'Pin' }}
           </button>
+          @if (!turn().language) {
+            <button
+              class="btn small pin generic"
+              type="button"
+              [class.on]="isGenericPinned(i)"
+              [disabled]="!canPinGeneric(i, cmd)"
+              [title]="
+                isGenericPinned(i)
+                  ? 'Remove the generic version from the board'
+                  : canPinGeneric(i, cmd)
+                    ? 'Pin the generic version: ' + cmd.generic
+                    : 'No generic version: nothing in this command is specific to you'
+              "
+              (click)="toggleGenericPin(i, cmd)"
+            >
+              <app-icon name="pin" [size]="13" [filled]="isGenericPinned(i)" /> Generic
+            </button>
+          }
         </div>
       </div>
       @if (b.explanation) {

@@ -6,7 +6,7 @@ describe('toAnswer', () => {
     const partial = parsePartialJson('{"answer":"","commands":[{"command":"pwd","label":"Print"},{"comm');
     expect(toAnswer(partial)).toEqual({
       answer: '',
-      commands: [{ command: 'pwd', label: 'Print', where: '', explanation: '', parts: [] }],
+      commands: [{ command: 'pwd', label: 'Print', where: '', generic: '', genericLabel: '', explanation: '', parts: [] }],
       note: '',
     });
   });

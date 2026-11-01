@@ -9,6 +9,10 @@ export interface CommandItem {
   command: string;
   label: string;
   where: string;
+  /** The command with their specific values swapped for <placeholders>; the same as `command` if it has none. */
+  generic: string;
+  /** `label` without their specifics, for the generic pin. */
+  genericLabel: string;
   explanation: string;
   parts: Part[];
 }
@@ -58,6 +62,8 @@ export interface Note {
   color: NoteColor;
   /** `turnId:index` of the answer it was pinned from, so the Pin button can toggle. */
   origin: string;
+  /** Pinned as a reusable template with <placeholders> rather than the exact command. */
+  generic: boolean;
   createdAt: number;
   updatedAt: number;
 }

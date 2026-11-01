@@ -23,6 +23,8 @@
   --accent-soft: light-dark(rgba(35, 131, 226, 0.16), rgba(35, 131, 226, 0.3));
   --danger: #eb5757;
   --warn: light-dark(#d9730d, #c77d48);
+  /* Generic pins, to tell them from the exact ones. */
+  --generic: light-dark(#7b4fa3, #c3a6ee);
   --code-bg: light-dark(#f7f6f3, rgba(255, 255, 255, 0.04));
   --toast-bg: light-dark(#2f2f2f, #3a3a3a);
   --toast-text: rgba(255, 255, 255, 0.9);

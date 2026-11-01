@@ -22,6 +22,8 @@ function toCommand(value: unknown): CommandItem {
     command: asString(c['command']),
     label: asString(c['label']),
     where: asString(c['where']),
+    generic: asString(c['generic']),
+    genericLabel: asString(c['genericLabel']),
     explanation: asString(c['explanation']),
     parts: toParts(c['parts']),
   };

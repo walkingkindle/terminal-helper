@@ -22,6 +22,7 @@ export interface NewNote {
   origin?: string;
   /** Set for a code snippet; also picks the note's default color. */
   language?: string;
+  generic?: boolean;
 }
 
 export interface ImportResult {
@@ -108,8 +109,9 @@ export class BoardStore {
       question: input.question ?? '',
       env: input.env,
       language: input.language ?? '',
-      color: input.language ? languageColor(input.language) : 'yellow',
+      color: input.language ? languageColor(input.language) : input.generic ? 'purple' : 'yellow',
       origin: input.origin ?? '',
+      generic: input.generic ?? false,
       createdAt: now,
       updatedAt: now,
     };
@@ -311,6 +313,7 @@ export function toNote(value: unknown): Note | null {
     language: text(v['language']),
     color: NOTE_COLORS.includes(v['color'] as NoteColor) ? (v['color'] as NoteColor) : 'yellow',
     origin: text(v['origin']),
+    generic: v['generic'] === true,
     createdAt,
     updatedAt: typeof v['updatedAt'] === 'number' ? (v['updatedAt'] as number) : createdAt,
   };
