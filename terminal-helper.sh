@@ -6,6 +6,7 @@
 #   ./terminal-helper.sh --api-key          paste an Anthropic or OpenAI key at a hidden prompt; it's saved
 #   ./terminal-helper.sh --api-key sk-…     the same, but the key ends up in your shell history
 #   ./terminal-helper.sh --browser          use a normal browser tab instead of an app window
+#   ./terminal-helper.sh --no-window        just the server, until it's stopped (for running it as a service)
 #   ./terminal-helper.sh --port 4978        if port 4977 is taken
 #   ./terminal-helper.sh --local-only       only this computer can open it (use this on networks you don't trust)
 #   ./terminal-helper.sh --rebuild          build again even if nothing changed
@@ -19,7 +20,7 @@ set -euo pipefail
 here=$(cd "$(dirname "$(readlink -f "$0" 2>/dev/null || echo "$0")")" && pwd)
 cd "$here"
 
-usage() { sed -n '2,16p' "$0" | sed -E 's/^# ?//'; }
+usage() { sed -n '2,17p' "$0" | sed -E 's/^# ?//'; }
 
 die() {
   echo "terminal-helper: $*" >&2
@@ -43,6 +44,7 @@ while (($#)); do
     --port) port=${2:?--port needs a number}; shift ;;
     --port=*) port=${1#*=} ;;
     --browser) window=tab ;;
+    --no-window) window=none ;;
     --local-only) local_only=1 ;;
     --rebuild) rebuild=1 ;;
     --install) install=1 ;;
@@ -148,6 +150,7 @@ find_browser() {
 # Opens the window in the background; sets $window_pid when we can tell when it closes.
 open_window() {
   window_pid=""
+  if [[ $window == none ]]; then return 0; fi
   local browser
   browser=$(find_browser)
   if [[ $window == app && -n $browser ]]; then
@@ -241,7 +244,11 @@ running || die "The server didn't answer in time; see $data/server.log"
 
 save_key
 open_window
-echo "Terminal Helper is running at $url. Close its window (or press Ctrl+C here) to quit."
+if [[ $window == none ]]; then
+  echo "Terminal Helper is running at $url. Press Ctrl+C here to quit."
+else
+  echo "Terminal Helper is running at $url. Close its window (or press Ctrl+C here) to quit."
+fi
 if ((!local_only)); then
   for address in $addresses; do echo "On other devices on your network: http://$address:$port"; done
   echo "Anyone on this network can use it, with no password: your notes, your settings and your API credits."

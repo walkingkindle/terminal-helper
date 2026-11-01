@@ -43,6 +43,7 @@ Keys are checked with the provider before they're saved, and a local server is c
 | `--api-key` | Paste an Anthropic or OpenAI key at a hidden prompt instead of in the window |
 | `--api-key sk-…` | The same, from the command line (it ends up in your shell history) |
 | `--browser` | Open a normal browser tab instead of an app window |
+| `--no-window` | Just the server, until it's stopped; for running it as a service |
 | `--port 4978` | If 4977 is taken |
 | `--local-only` | Only this computer can open it; use this on networks you don't trust |
 | `--install` | Add Terminal Helper to your desktop's app launcher (Linux) |
