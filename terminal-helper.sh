@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
-# Terminal Helper as a desktop app. Builds itself the first time, starts a private server on this computer
-# and opens it in its own window. Close the window to quit.
+# Terminal Helper as a desktop app. Builds itself the first time, starts a server that other devices on your
+# network can open too, and opens it in its own window. Close the window to quit.
 #
 #   ./terminal-helper.sh                    start; the first time, pick Claude, OpenAI or a local model in the window
 #   ./terminal-helper.sh --api-key          paste an Anthropic or OpenAI key at a hidden prompt; it's saved
 #   ./terminal-helper.sh --api-key sk-…     the same, but the key ends up in your shell history
 #   ./terminal-helper.sh --browser          use a normal browser tab instead of an app window
 #   ./terminal-helper.sh --port 4978        if port 4977 is taken
+#   ./terminal-helper.sh --local-only       only this computer can open it (use this on networks you don't trust)
 #   ./terminal-helper.sh --rebuild          build again even if nothing changed
 #   ./terminal-helper.sh --install          add it to your desktop's app launcher (Linux)
 #
@@ -18,7 +19,7 @@ set -euo pipefail
 here=$(cd "$(dirname "$(readlink -f "$0" 2>/dev/null || echo "$0")")" && pwd)
 cd "$here"
 
-usage() { sed -n '2,15p' "$0" | sed -E 's/^# ?//'; }
+usage() { sed -n '2,16p' "$0" | sed -E 's/^# ?//'; }
 
 die() {
   echo "terminal-helper: $*" >&2
@@ -33,6 +34,7 @@ key=""
 ask_key=0
 rebuild=0
 install=0
+local_only=0
 while (($#)); do
   case $1 in
     --api-key)
@@ -41,6 +43,7 @@ while (($#)); do
     --port) port=${2:?--port needs a number}; shift ;;
     --port=*) port=${1#*=} ;;
     --browser) window=tab ;;
+    --local-only) local_only=1 ;;
     --rebuild) rebuild=1 ;;
     --install) install=1 ;;
     -h | --help) usage; exit 0 ;;
@@ -109,6 +112,17 @@ save_key() {
     422) echo "$name didn't accept that key; pick a provider in the window instead." >&2 ;;
     *) echo "Couldn't save the API key (HTTP $status)." >&2 ;;
   esac
+}
+
+# This computer's IPv4 addresses on its networks.
+lan_addresses() {
+  if command -v ip > /dev/null; then
+    ip -4 -o addr show scope global | awk '{print $4}' | cut -d/ -f1
+  elif ((on_windows)); then
+    ipconfig | tr -d '\r' | sed -nE 's/.*IPv4.*: *([0-9.]+).*/\1/p'
+  elif command -v ifconfig > /dev/null; then
+    ifconfig | awk '/inet / {print $2}' | grep -v '^127\.'
+  fi
 }
 
 find_browser() {
@@ -196,9 +210,23 @@ if needs_build; then
 fi
 
 # --- Run ----------------------------------------------------------------------------------------------
+bind=0.0.0.0
+hosts="localhost;127.0.0.1;[::1]"
+addresses=""
+if ((local_only)); then
+  bind=127.0.0.1
+else
+  # Names this computer really has, not "*": that keeps websites from driving the server through DNS rebinding.
+  # Read at startup, so restart it if the network gives this computer a new address.
+  addresses=$(lan_addresses || true)
+  name=$(uname -n)
+  hosts+=";$name;$name.local"
+  for address in $addresses; do hosts+=";$address"; done
+fi
 (
   cd "$build_dir"
-  TERMINAL_HELPER_DATA=$(native_path "$data") ASPNETCORE_URLS=$url exec dotnet TerminalHelper.Api.dll
+  TERMINAL_HELPER_DATA=$(native_path "$data") ASPNETCORE_URLS=http://$bind:$port AllowedHosts=$hosts \
+    exec dotnet TerminalHelper.Api.dll
 ) > "$data/server.log" 2>&1 &
 server_pid=$!
 # Whatever ends this script (window closed, Ctrl+C, logout) stops the server too.
@@ -214,6 +242,11 @@ running || die "The server didn't answer in time; see $data/server.log"
 save_key
 open_window
 echo "Terminal Helper is running at $url. Close its window (or press Ctrl+C here) to quit."
+if ((!local_only)); then
+  for address in $addresses; do echo "On other devices on your network: http://$address:$port"; done
+  echo "Anyone on this network can use it, with no password: your notes, your settings and your API credits."
+  echo "On a network you don't trust, use --local-only."
+fi
 
 if [[ -n $window_pid ]]; then
   wait "$window_pid" || true

@@ -28,7 +28,7 @@ You need the .NET 10 SDK and Node.js 22+ (to build it), Chrome, Chromium, Brave,
 ./terminal-helper.sh
 ```
 
-The first start builds the app (about a minute); after that it starts in a second. It runs a private server on `127.0.0.1:4977` and opens it in its own app window, with no tabs or address bar. Close the window to quit. The first time, the window asks you to connect an AI (`···` → Settings later):
+The first start builds the app (about a minute); after that it starts in a second. It runs a server on port 4977 and opens it in its own app window, with no tabs or address bar. Other devices on your network can open it too, at the address the script prints (`http://<this computer's IP>:4977`). Close the window to quit, which stops it for them as well. The first time, the window asks you to connect an AI (`···` → Settings later):
 
 | | |
 |---|---|
@@ -44,6 +44,7 @@ Keys are checked with the provider before they're saved, and a local server is c
 | `--api-key sk-…` | The same, from the command line (it ends up in your shell history) |
 | `--browser` | Open a normal browser tab instead of an app window |
 | `--port 4978` | If 4977 is taken |
+| `--local-only` | Only this computer can open it; use this on networks you don't trust |
 | `--install` | Add Terminal Helper to your desktop's app launcher (Linux) |
 | `--rebuild` | Build again even if nothing changed |
 
@@ -124,5 +125,6 @@ npm --prefix client test -- --watch=false # client: stream parser, SSE reader, h
 ## Data and privacy
 
 - Notes and keys stay in the data folder on your computer (see above). Questions go from the local server to the provider you picked and nowhere else; with a local model they never leave your machine. Keys never reach the browser.
-- The server only listens on 127.0.0.1 and only answers requests addressed to `localhost` or `127.0.0.1`, so other machines can't reach it and websites can't drive it through DNS rebinding.
-- Anyone who can reach the server can spend your API credits, so don't expose it to a network. If you put it on a server for several people, it needs accounts first.
+- `terminal-helper.sh` listens on your network (`0.0.0.0`), over plain HTTP and with no password. Anyone on that network can read and change your notes, change the AI settings and spend your API credits, though they can't read the keys. On a network you don't trust, use `--local-only`.
+- The server only answers requests addressed to this computer's own names and addresses, so websites can't drive it through DNS rebinding. Started any other way, it listens on `127.0.0.1` and answers only to `localhost` or `127.0.0.1`.
+- Don't expose it to the internet. If you put it on a server for several people, it needs accounts first.
