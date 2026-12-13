@@ -3,6 +3,7 @@ import { Component, computed, input } from '@angular/core';
 /** Stroke icons on a 24px grid, in the style of Lucide (ISC). Shapes are written as paths. */
 const ICONS = {
   terminal: ['M4 17l6-6-6-6', 'M12 19h8'],
+  code: ['M16 18l6-6-6-6', 'M8 6l-6 6 6 6'],
   search: ['M3 11a8 8 0 1 0 16 0a8 8 0 1 0-16 0', 'M21 21l-4.3-4.3'],
   plus: ['M5 12h14', 'M12 5v14'],
   more: [

@@ -8,15 +8,17 @@ public sealed record EnvironmentInfo(string? Os, string? Distro, string? Shell, 
 /// <summary>A previous question and the raw JSON answer the model gave, for follow-ups.</summary>
 public sealed record HistoryTurn(string? Question, string? Answer);
 
-public sealed record AskRequest(string? Question, EnvironmentInfo? Env, bool Verbose, IReadOnlyList<HistoryTurn>? History);
+/// <summary><c>Language</c> set (e.g. "Python") asks for code in that language instead of a terminal command.</summary>
+public sealed record AskRequest(string? Question, EnvironmentInfo? Env, bool Verbose, IReadOnlyList<HistoryTurn>? History, string? Language = null);
 
-public sealed record ExplainRequest(string? Command, EnvironmentInfo? Env);
+public sealed record ExplainRequest(string? Command, EnvironmentInfo? Env, string? Language = null);
 
 public static class RequestLimits
 {
     public const int Question = 2_000;
     public const int Command = 4_000;
     public const int Label = 60;
+    public const int Language = 40;
     public const int Notes = 500;
     public const int HistoryAnswer = 12_000;
     public const int HistoryTurns = 4;
@@ -29,6 +31,7 @@ public static class RequestValidation
         var errors = new Dictionary<string, string[]>();
         Require(errors, "question", request.Question, RequestLimits.Question);
         ValidateEnv(errors, request.Env);
+        ValidateLanguage(errors, request.Language);
         if (request.History is { Count: > RequestLimits.HistoryTurns * 2 })
             errors["history"] = [$"Send at most {RequestLimits.HistoryTurns * 2} previous turns."];
         return errors;
@@ -39,7 +42,13 @@ public static class RequestValidation
         var errors = new Dictionary<string, string[]>();
         Require(errors, "command", request.Command, RequestLimits.Command);
         ValidateEnv(errors, request.Env);
+        ValidateLanguage(errors, request.Language);
         return errors;
+    }
+
+    static void ValidateLanguage(Dictionary<string, string[]> errors, string? language)
+    {
+        if (language?.Length > RequestLimits.Language) errors["language"] = [$"At most {RequestLimits.Language} characters."];
     }
 
     static void ValidateEnv(Dictionary<string, string[]> errors, EnvironmentInfo? env)

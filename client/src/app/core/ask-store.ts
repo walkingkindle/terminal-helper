@@ -21,8 +21,10 @@ export interface Turn {
   id: string;
   question: string;
   verbose: boolean;
-  /** Environment label at the time of asking. */
+  /** Environment label at the time of asking; the language for code help. */
   env: string;
+  /** Programming language for code help; "" for a terminal question. */
+  language: string;
   status: TurnStatus;
   /** The raw JSON the model produced; sent back as history for follow-up questions. */
   raw: string;
@@ -67,12 +69,13 @@ export class AskStore {
     question = question.trim();
     if (!question) return;
     this.stop();
-    const env = this.settings.env();
+    const language = this.settings.mode() === 'code' ? this.settings.language() : '';
     const turn: Turn = {
       id: newId(),
       question,
       verbose: this.settings.verbose(),
-      env: envLabel(env),
+      env: language || envLabel(this.settings.env()),
+      language,
       status: 'streaming',
       raw: '',
       answer: EMPTY_ANSWER,
@@ -82,7 +85,7 @@ export class AskStore {
       errorCode: '',
       explains: {},
     };
-    const history = this.historyBefore(this.turns().length);
+    const history = this.historyBefore(this.turns().length, language);
     this.turns.update((turns) => [...turns, turn].slice(-MAX_TURNS));
     void this.run(turn, history);
   }
@@ -91,9 +94,10 @@ export class AskStore {
     const index = this.turns().findIndex((t) => t.id === id);
     if (index === -1) return;
     this.stop();
+    const previous = this.turns()[index];
     const turn: Turn = {
-      ...this.turns()[index],
-      env: this.settings.envLabel(),
+      ...previous,
+      env: previous.language || this.settings.envLabel(),
       status: 'streaming',
       raw: '',
       answer: EMPTY_ANSWER,
@@ -104,7 +108,7 @@ export class AskStore {
       explains: {},
     };
     this.patch(id, turn);
-    void this.run(turn, this.historyBefore(index));
+    void this.run(turn, this.historyBefore(index, turn.language));
   }
 
   stop() {
@@ -139,7 +143,7 @@ export class AskStore {
     try {
       const { value } = await this.api.stream(
         '/api/explain',
-        { command, env: toApiEnv(this.settings.env()) },
+        { command, env: toApiEnv(this.settings.env()), ...(turn.language && { language: turn.language }) },
         controller.signal,
         toExplanation,
         (partial) => setExplain({ status: 'streaming', explanation: (latest = partial), error: '' }),
@@ -156,11 +160,14 @@ export class AskStore {
     }
   }
 
-  /** Previous successful answers, newest last, for follow-up questions like "and recursively?". */
-  private historyBefore(index: number) {
+  /**
+   * Previous successful answers in the same mode and language, newest last, for follow-up questions
+   * like "and recursively?". A Python answer is no help to a bash question.
+   */
+  private historyBefore(index: number, language: string) {
     return this.turns()
       .slice(0, index)
-      .filter((t) => t.status === 'done' && t.raw)
+      .filter((t) => t.status === 'done' && t.raw && t.language === language)
       .slice(-HISTORY_TURNS)
       .map((t) => ({ question: t.question, answer: t.raw }));
   }
@@ -171,7 +178,13 @@ export class AskStore {
     try {
       const result = await this.api.stream(
         '/api/ask',
-        { question: turn.question, env: toApiEnv(this.settings.env()), verbose: turn.verbose, history },
+        {
+          question: turn.question,
+          env: toApiEnv(this.settings.env()),
+          verbose: turn.verbose,
+          history,
+          ...(turn.language && { language: turn.language }),
+        },
         controller.signal,
         toAnswer,
         (answer, raw) => this.patch(turn.id, { answer, raw }),
@@ -220,6 +233,7 @@ function loadThread(): Turn[] {
   return turns.map((t) => ({
     ...t,
     model: t.model ?? '',
+    language: t.language ?? '',
     errorCode: t.errorCode ?? '',
     status: t.status === 'streaming' ? 'stopped' : t.status,
     explains: Object.fromEntries(Object.entries(t.explains ?? {}).filter(([, e]) => e?.status === 'done')),

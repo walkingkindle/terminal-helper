@@ -15,7 +15,7 @@ const TILTS = [-1.4, -0.8, -0.3, 0.4, 0.9, 1.3];
     <div class="label">{{ note().label || 'Untitled' }}</div>
     @if (note().command) {
       <button class="cmd" type="button" title="Copy" aria-label="Copy command" (click)="copy($event)">
-        <app-command-code [code]="note().command" />
+        <app-command-code [code]="note().command" [language]="note().language" />
         <app-icon class="copy-icon" [name]="copied() ? 'check' : 'copy'" [size]="13" />
       </button>
     } @else {

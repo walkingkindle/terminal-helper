@@ -30,14 +30,14 @@ public sealed class AssistantService(
         }
         turns.Add(new ChatTurn(ChatRole.User, request.Question!.Trim()));
 
-        var model = new ModelRequest(Prompts.Ask(request.Env!, request.Verbose), turns, "answer", Schemas.Answer, options.Value.MaxTokens);
+        var model = new ModelRequest(Prompts.Ask(request.Env!, request.Verbose, request.Language), turns, "answer", Schemas.Answer, options.Value.MaxTokens);
         return Run(model, "ask", ct);
     }
 
     public IAsyncEnumerable<SseItem<string>> Explain(ExplainRequest request, CancellationToken ct)
     {
-        List<ChatTurn> turns = [new(ChatRole.User, Prompts.ExplainMessage(request.Command!))];
-        var model = new ModelRequest(Prompts.Explain(request.Env!), turns, "explanation", Schemas.Explanation, options.Value.MaxTokens);
+        List<ChatTurn> turns = [new(ChatRole.User, Prompts.ExplainMessage(request.Command!, request.Language))];
+        var model = new ModelRequest(Prompts.Explain(request.Env!, request.Language), turns, "explanation", Schemas.Explanation, options.Value.MaxTokens);
         return Run(model, "explain", ct);
     }
 

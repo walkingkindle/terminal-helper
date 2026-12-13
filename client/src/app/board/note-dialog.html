@@ -57,7 +57,7 @@
 
         <section>
           <div class="section-head">
-            <span>Command</span>
+            <span>{{ n.language ? n.language + ' code' : 'Command' }}</span>
             @if (!editing()) {
               <button class="btn small" type="button" (click)="editing.set(true)">
                 <app-icon name="pencil" [size]="13" /> Edit
@@ -70,7 +70,7 @@
               class="code-edit"
               rows="3"
               spellcheck="false"
-              placeholder="Paste or type a command"
+              [placeholder]="n.language ? 'Paste or type some code' : 'Paste or type a command'"
               autofocus
               [value]="n.command"
               (blur)="saveCommand(n, area.value)"
@@ -79,10 +79,10 @@
             <p class="hint">Saved when you click away, or press <kbd>Ctrl Enter</kbd>.</p>
           } @else if (n.command) {
             <button class="code" type="button" title="Click to copy" (click)="copy(n.command)">
-              <app-command-code [code]="n.command" />
+              <app-command-code [code]="n.command" [language]="n.language" />
             </button>
           } @else {
-            <button class="code placeholder" type="button" (click)="editing.set(true)">Add a command…</button>
+            <button class="code placeholder" type="button" (click)="editing.set(true)">{{ n.language ? 'Add some code…' : 'Add a command…' }}</button>
           }
           @if (n.where) {
             <div class="where"><app-icon name="corner" [size]="12" /> {{ n.where }}</div>
@@ -106,7 +106,7 @@
           @if (b.parts.length) {
             <dl class="parts">
               @for (part of b.parts; track $index) {
-                <dt><app-command-code [code]="part.token" /></dt>
+                <dt><app-command-code [code]="part.token" [language]="n.language" /></dt>
                 <dd>{{ part.meaning }}</dd>
               }
             </dl>

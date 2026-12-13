@@ -1,6 +1,7 @@
 import {
   afterRenderEffect,
   Component,
+  computed,
   effect,
   ElementRef,
   inject,
@@ -12,13 +13,15 @@ import { ServerStatus } from '../core/server-status';
 import { Settings } from '../core/settings';
 import { SettingsDialogState } from '../topbar/settings-dialog';
 import { Icon } from '../ui/icon';
+import { HelpMode } from '../core/languages';
 import { EnvMenu } from './env-menu';
+import { LangMenu } from './lang-menu';
 import { TurnView } from './turn';
 
 /** The docked panel under the board: the conversation and the question box. */
 @Component({
   selector: 'app-dock',
-  imports: [EnvMenu, Icon, TurnView],
+  imports: [EnvMenu, Icon, LangMenu, TurnView],
   templateUrl: './dock.html',
   styleUrl: './dock.css',
 })
@@ -29,15 +32,31 @@ export class Dock {
   protected readonly settingsDialog = inject(SettingsDialogState);
   private readonly input = viewChild.required<ElementRef<HTMLTextAreaElement>>('input');
   private readonly thread = viewChild.required<ElementRef<HTMLElement>>('thread');
+  protected readonly envMenu = viewChild(EnvMenu);
+  protected readonly langMenu = viewChild(LangMenu);
 
   protected readonly draft = signal('');
-  protected readonly examples = [
-    'print the working directory',
-    'append a line to a file',
-    'ssh into a Windows machine',
-    'find files bigger than 100 MB',
-    "what's using port 3000?",
-  ];
+  protected readonly code = computed(() => this.settings.mode() === 'code');
+  protected readonly examples = computed(() =>
+    this.code()
+      ? [
+          'read a file line by line',
+          'sort a list of objects by a field',
+          'make an HTTP GET request',
+          'parse a JSON string',
+          'format a date as YYYY-MM-DD',
+        ]
+      : [
+          'print the working directory',
+          'append a line to a file',
+          'ssh into a Windows machine',
+          'find files bigger than 100 MB',
+          "what's using port 3000?",
+        ],
+  );
+  protected readonly placeholder = computed(() =>
+    this.code() ? `How do I… in ${this.settings.language()}` : 'How do I…',
+  );
 
   /** Follow the answer as it streams, unless the user scrolled up to read something. */
   private followAnswer = true;
@@ -64,6 +83,11 @@ export class Dock {
       const thread = this.thread().nativeElement;
       if (this.followAnswer) thread.scrollTop = thread.scrollHeight;
     });
+  }
+
+  protected setMode(mode: HelpMode) {
+    this.settings.mode.set(mode);
+    this.focusInput();
   }
 
   focusInput() {

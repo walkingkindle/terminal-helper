@@ -10,11 +10,14 @@ export interface AskBody {
   env: ApiEnv;
   verbose: boolean;
   history: { question: string; answer: string }[];
+  /** Set for code help: answer in this programming language. */
+  language?: string;
 }
 
 export interface ExplainBody {
   command: string;
   env: ApiEnv;
+  language?: string;
 }
 
 export interface Health {

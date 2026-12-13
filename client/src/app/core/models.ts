@@ -51,8 +51,10 @@ export interface Note {
   memo: string;
   /** The question that produced it, if it came from an answer. */
   question: string;
-  /** Environment label at pin time, e.g. "Arch Linux · bash". */
+  /** Environment label at pin time, e.g. "Arch Linux · bash"; the language for a code note. */
   env: string;
+  /** Programming language of a code snippet, e.g. "Python"; "" for a terminal command. */
+  language: string;
   color: NoteColor;
   /** `turnId:index` of the answer it was pinned from, so the Pin button can toggle. */
   origin: string;

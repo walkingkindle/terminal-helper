@@ -22,15 +22,23 @@
 
     @if (ask.turns().length === 0) {
       <div class="intro">
-        <p class="intro-title">Ask how to do something in the terminal.</p>
-        <p class="intro-sub">
-          Answers are for
-          <button class="link" type="button" (click)="envMenu.open()">{{ settings.envLabel() }}</button>{{
-            settings.envConfirmed() ? '.' : ' — is that your setup?'
-          }}
-        </p>
+        @if (code()) {
+          <p class="intro-title">Ask how to do something in {{ settings.language() }}.</p>
+          <p class="intro-sub">
+            Answers are just the code, in
+            <button class="link" type="button" (click)="langMenu()?.open()">{{ settings.language() }}</button>.
+          </p>
+        } @else {
+          <p class="intro-title">Ask how to do something in the terminal.</p>
+          <p class="intro-sub">
+            Answers are for
+            <button class="link" type="button" (click)="envMenu()?.open()">{{ settings.envLabel() }}</button>{{
+              settings.envConfirmed() ? '.' : ' — is that your setup?'
+            }}
+          </p>
+        }
         <div class="examples">
-          @for (example of examples; track example) {
+          @for (example of examples(); track example) {
             <button class="example" type="button" (click)="askExample(example)">{{ example }}</button>
           }
         </div>
@@ -48,8 +56,8 @@
     <textarea
       #input
       rows="1"
-      placeholder="How do I…"
-      aria-label="Ask a terminal question"
+      [placeholder]="placeholder()"
+      [attr.aria-label]="code() ? 'Ask a ' + settings.language() + ' question' : 'Ask a terminal question'"
       spellcheck="false"
       maxlength="2000"
       [value]="draft()"
@@ -57,7 +65,33 @@
       (keydown)="onKeydown($event)"
     ></textarea>
     <div class="bar">
-      <app-env-menu #envMenu />
+      <div class="mode" role="radiogroup" aria-label="What to help with">
+        <button
+          type="button"
+          role="radio"
+          title="Terminal commands for your machine"
+          [class.on]="!code()"
+          [attr.aria-checked]="!code()"
+          (click)="setMode('terminal')"
+        >
+          <app-icon name="terminal" [size]="13" /><span class="mode-label">Terminal</span>
+        </button>
+        <button
+          type="button"
+          role="radio"
+          title="Code in a programming language"
+          [class.on]="code()"
+          [attr.aria-checked]="code()"
+          (click)="setMode('code')"
+        >
+          <app-icon name="code" [size]="13" /><span class="mode-label">Code</span>
+        </button>
+      </div>
+      @if (code()) {
+        <app-lang-menu />
+      } @else {
+        <app-env-menu />
+      }
       <label class="toggle" title="Explain every flag and argument, man-page style">
         <input
           type="checkbox"

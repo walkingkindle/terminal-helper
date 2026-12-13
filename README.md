@@ -4,6 +4,7 @@ Ask how to do something in the terminal and get the command for **your** setup, 
 
 - **One page.** The board fills the top; the ask panel is docked underneath. Drag the divider to resize it (it remembers; double-click resets).
 - **Set your machine once.** Linux + distro, macOS, or Windows with PowerShell / cmd / Git Bash / WSL, plus free-text extras ("I use yay for the AUR"). Every answer is written for it, so you never type "on Arch…".
+- **Code too.** Flip the composer from **Terminal** to **Code** and pick a language (Python, JavaScript, TypeScript, Java, C#, C++, C, Go, Rust, PHP, Ruby, Kotlin, Swift, Dart, SQL, Lua, R, Haskell, or type another). Ask "read a file line by line" and you get just the idiomatic snippet in that language. Verbose, Explain and Pin work the same; code notes take the language's color.
 - **Concise by default.** Just the command, a short label only when there are steps. Turn on **Verbose** to learn: a sentence on what the command does, then a man-page style line for every flag, argument and operator. Or hit **Explain** on any single command.
 - **Pin → sticky note.** The note lands on the board above the answer. Click a note's command to copy it; click the note to edit it, recolor it, add your own notes, or explain it.
 - **Your choice of AI.** Claude or OpenAI with your own API key, or a model running on your own computer (Ollama, LM Studio…). Switch any time in Settings; each keeps its own key and model.

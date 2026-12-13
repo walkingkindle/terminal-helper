@@ -167,7 +167,7 @@ export class NoteDialog {
     try {
       const { value } = await this.api.stream(
         '/api/explain',
-        { command: note.command, env: toApiEnv(this.settings.env()) },
+        { command: note.command, env: toApiEnv(this.settings.env()), ...(note.language && { language: note.language }) },
         controller.signal,
         toExplanation,
         (partial) => this.progress.set({ status: 'streaming', explanation: (latest = partial), error: '' }),

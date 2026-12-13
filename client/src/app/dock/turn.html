@@ -27,16 +27,16 @@
         <div class="where"><app-icon name="corner" [size]="12" /> {{ cmd.where }}</div>
       }
       <div class="code">
-        <app-command-code [code]="cmd.command" [caret]="streaming() && last" />
+        <app-command-code [code]="cmd.command" [language]="turn().language" [caret]="streaming() && last" />
         <div class="actions">
-          <button class="icon-btn small" type="button" title="Copy" aria-label="Copy command" [disabled]="!ready" (click)="copy(i, cmd.command)">
+          <button class="icon-btn small" type="button" title="Copy" [attr.aria-label]="turn().language ? 'Copy code' : 'Copy command'" [disabled]="!ready" (click)="copy(i, cmd.command)">
             <app-icon [name]="copied() === i ? 'check' : 'copy'" [size]="14" />
           </button>
           @if (!b.explanation && !b.parts.length) {
             <button
               class="btn small"
               type="button"
-              title="Explain each part of this command"
+              [title]="turn().language ? 'Explain each part of this code' : 'Explain each part of this command'"
               [disabled]="!ready || explain?.status === 'streaming'"
               (click)="ask.explain(turn().id, i)"
             >
@@ -61,7 +61,7 @@
       @if (b.parts.length) {
         <dl class="parts">
           @for (part of b.parts; track $index) {
-            <dt><app-command-code [code]="part.token" /></dt>
+            <dt><app-command-code [code]="part.token" [language]="turn().language" /></dt>
             <dd>{{ part.meaning }}</dd>
           }
         </dl>

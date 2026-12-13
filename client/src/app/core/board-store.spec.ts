@@ -76,6 +76,20 @@ describe('BoardStore', () => {
     expect((api.notes as { label: string }[]).map((n) => n.label)).toEqual(['Second', 'First']);
   });
 
+  it('colors code notes by language, terminal notes yellow', async () => {
+    const board = await start();
+
+    const shell = board.add({ label: 'Print dir', command: 'pwd', env: 'Arch Linux · bash' });
+    const py = board.add({ label: 'Reverse', command: 'items.reverse()', env: 'Python', language: 'Python' });
+    const rs = board.add({ label: 'Reverse', command: 'v.reverse();', env: 'Rust', language: 'Rust' });
+
+    expect(shell.color).toBe('yellow');
+    expect(shell.language).toBe('');
+    expect(py.color).toBe('blue');
+    expect(rs.color).toBe('brown');
+    expect(toNote({ ...stored('x', 'Old'), color: 'blue' })?.language).toBe('');
+  });
+
   it('sends edits made during a save right after it', async () => {
     const board = await start();
     let release!: () => void;

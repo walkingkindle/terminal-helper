@@ -1,5 +1,6 @@
 import { computed, effect, Injectable, signal } from '@angular/core';
 import { envLabel, EnvSettings, sanitizeEnv } from './env';
+import { HelpMode, sanitizeLanguage } from './languages';
 import { local, readJson, writeJson } from './storage';
 
 export type Theme = 'system' | 'light' | 'dark';
@@ -12,6 +13,8 @@ interface Stored {
   verbose?: boolean;
   theme?: Theme;
   envConfirmed?: boolean;
+  mode?: HelpMode;
+  language?: string;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -26,6 +29,11 @@ export class Settings {
   /** False until the user has opened the environment menu once; the distro can't be auto-detected. */
   readonly envConfirmed = signal(this.stored.envConfirmed === true);
 
+  /** Terminal commands or code; the ask panel answers in this mode. */
+  readonly mode = signal<HelpMode>(this.stored.mode === 'code' ? 'code' : 'terminal');
+  /** The language code answers are written in. */
+  readonly language = signal(sanitizeLanguage(this.stored.language));
+
   readonly envLabel = computed(() => envLabel(this.env()));
 
   constructor() {
@@ -35,6 +43,8 @@ export class Settings {
         verbose: this.verbose(),
         theme: this.theme(),
         envConfirmed: this.envConfirmed(),
+        mode: this.mode(),
+        language: this.language(),
       } satisfies Stored);
     });
     effect(() => {

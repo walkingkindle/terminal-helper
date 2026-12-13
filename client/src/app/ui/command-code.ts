@@ -1,7 +1,9 @@
 import { Component, computed, input } from '@angular/core';
+import { tokenizeCode } from '../core/code-tokens';
+import { commentMarkers } from '../core/languages';
 import { tokenizeShell } from '../core/shell-tokens';
 
-/** A shell command with light syntax highlighting. Rendered as text nodes, never as HTML. */
+/** A shell command, or code when `language` is set, with light syntax highlighting. Rendered as text nodes, never as HTML. */
 @Component({
   selector: 'app-command-code',
   // Short flags never wrap at their own hyphen ("-" / "Online"); long ones still may.
@@ -61,5 +63,10 @@ import { tokenizeShell } from '../core/shell-tokens';
 export class CommandCode {
   readonly code = input.required<string>();
   readonly caret = input(false);
-  protected readonly tokens = computed(() => tokenizeShell(this.code()));
+  /** Empty for a shell command. */
+  readonly language = input('');
+  protected readonly tokens = computed(() => {
+    const language = this.language();
+    return language ? tokenizeCode(this.code(), commentMarkers(language)) : tokenizeShell(this.code());
+  });
 }

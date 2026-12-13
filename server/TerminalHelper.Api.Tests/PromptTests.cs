@@ -31,6 +31,29 @@ public sealed class PromptTests
         Assert.DoesNotContain("{setup}", Prompts.Explain(env));
     }
 
+    [Fact]
+    public void A_language_switches_to_code_help()
+    {
+        var env = new EnvironmentInfo("Linux", "Arch Linux", "bash", null);
+        var concise = Prompts.Ask(env, verbose: false, language: "Rust");
+        var verbose = Prompts.Ask(env, verbose: true, language: "Rust");
+
+        Assert.Contains("writing Rust", concise);
+        Assert.Contains("explanation is \"\" and parts is []", concise);
+        Assert.Contains("learn the code", verbose);
+        Assert.DoesNotContain("{", verbose);
+        Assert.DoesNotContain("{", Prompts.Explain(env, "Rust"));
+        Assert.Contains("Rust code", Prompts.Explain(env, "Rust"));
+        Assert.StartsWith("Explain this Rust code:", Prompts.ExplainMessage("fn main() {}", "Rust"));
+    }
+
+    [Fact]
+    public void A_blank_language_means_terminal_help()
+    {
+        var env = new EnvironmentInfo("macOS", null, "zsh", null);
+        Assert.Equal(Prompts.Ask(env, verbose: false), Prompts.Ask(env, verbose: false, language: "  "));
+    }
+
     [Theory]
     [InlineData("/main-5Q6WQZHN.js", true)]
     [InlineData("/chunk-ABCD1234.js", true)]

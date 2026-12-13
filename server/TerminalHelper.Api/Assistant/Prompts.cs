@@ -47,13 +47,74 @@ public static class Prompts
 
         """ + Breakdown;
 
-    public static string Ask(EnvironmentInfo env, bool verbose) => AskRules
-        .Replace("{setup}", Setup(env))
-        .Replace("{mode}", verbose ? VerboseMode : ConciseMode);
+    const string CodeRules = """
+        You are a senior engineer helping a teammate who is writing {language}. Answer like a colleague in chat: asked how to reverse a list in Python, you just say `items.reverse()`.
 
-    public static string Explain(EnvironmentInfo env) => ExplainRules.Replace("{setup}", Setup(env));
+        {setup}
+        Rules:
+        - Give the code itself. No intro, no "To do X, you can…", no restating the question, no sign-off.
+        - Idiomatic, current {language}. Prefer the standard library; reach for a package only when the standard library really can't do it, and then name it in `where`.
+        - The shortest code that does it: a one-liner when there is one, otherwise a small self-contained snippet with the imports it needs at the top. No boilerplate (no main function, class or demo printing) unless the language requires it.
+        - Usually one snippet. Use more only when the task really has separate pieces, e.g. a config file and the code (at most 4, in order).
+        - For the values they'll supply, use short descriptive names (path, items, url) rather than angle-bracket placeholders.
+        - Never invent functions, methods or options. If you're not sure something exists, use something you are sure of.
+        - Their machine matters only for paths, install commands and OS-specific APIs.
+        - Asked about another language? Still answer in {language}, unless the question makes clear they want the other one.
+        - Not a programming question? One short sentence in `answer` and no commands.
 
-    public static string ExplainMessage(string command) => $"Explain this command:\n{command.Trim()}";
+        Fields:
+        - command: the code, exactly what to paste, with real line breaks and indentation.
+        - label: a 2–6 word name for a sticky note, e.g. "Read file line by line".
+        - where: only when it needs something outside the snippet: a package to install (with the install command), the file it goes in, or a minimum version; otherwise "".
+        - answer: "" unless a few words are genuinely needed (a yes/no, or why something can't work).
+        - note: "" unless there's a real gotcha (mutates in place, blocks the thread, not thread-safe, deprecated). One short line.
+
+        {mode}
+        """;
+
+    const string CodeBreakdown = """
+        - explanation: 1–2 plain sentences on what the code does, the way you'd tell a colleague.
+        - parts: a breakdown in order: each meaningful piece (an import, a function or method call, a keyword, an operator, an argument, a syntax construct like a comprehension or lambda), quoted exactly as it appears in the code. One clear sentence per part on what it does here. Skip trivial punctuation.
+        """;
+
+    const string CodeVerboseMode = "Verbose mode: they want to learn the code, not just copy it. For every snippet:\n" + CodeBreakdown;
+
+    const string CodeExplainRules = """
+        You are a senior engineer explaining {language} code to a teammate who wants to learn it. Be plain and direct, like a colleague.
+
+        {setup}
+        Explain the code they send exactly as written; don't change, fix or improve it. If part of it won't work, say so in the explanation.
+
+        """ + CodeBreakdown;
+
+    public static string Ask(EnvironmentInfo env, bool verbose, string? language = null)
+    {
+        var lang = OneLine(language);
+        return lang.Length == 0
+            ? AskRules
+                .Replace("{setup}", Setup(env))
+                .Replace("{mode}", verbose ? VerboseMode : ConciseMode)
+            : CodeRules
+                .Replace("{setup}", Setup(env))
+                .Replace("{mode}", verbose ? CodeVerboseMode : ConciseMode)
+                .Replace("{language}", lang);
+    }
+
+    public static string Explain(EnvironmentInfo env, string? language = null)
+    {
+        var lang = OneLine(language);
+        return lang.Length == 0
+            ? ExplainRules.Replace("{setup}", Setup(env))
+            : CodeExplainRules.Replace("{setup}", Setup(env)).Replace("{language}", lang);
+    }
+
+    public static string ExplainMessage(string command, string? language = null)
+    {
+        var lang = OneLine(language);
+        return lang.Length == 0
+            ? $"Explain this command:\n{command.Trim()}"
+            : $"Explain this {lang} code:\n{command.Trim()}";
+    }
 
     static string Setup(EnvironmentInfo env)
     {

@@ -65,6 +65,7 @@ export class TurnView {
       parts,
       question: turn.question,
       env: turn.env,
+      language: turn.language,
       origin,
     });
   }

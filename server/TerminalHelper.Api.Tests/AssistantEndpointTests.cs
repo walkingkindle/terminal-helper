@@ -82,6 +82,16 @@ public sealed class AssistantEndpointTests : IDisposable
     }
 
     [Fact]
+    public async Task A_language_asks_for_code_in_that_language()
+    {
+        await PostStream("/api/ask", new { question = "reverse a list", env = Arch, verbose = false, language = "Python" });
+
+        var system = Assert.Single(_factory.Upstream.Requests).RootElement.GetProperty("system").GetString()!;
+        Assert.Contains("writing Python", system);
+        Assert.DoesNotContain("at their terminal", system);
+    }
+
+    [Fact]
     public async Task Explain_breaks_down_the_exact_command()
     {
         _factory.Upstream.Respond = () => FakeAnthropic.Stream("""{"explanation":"Lists files.","parts":[{"token":"ls","meaning":"Lists."}]}""");
@@ -100,6 +110,7 @@ public sealed class AssistantEndpointTests : IDisposable
     [InlineData("""{"question":"","env":{"os":"Linux","shell":"bash"}}""", "question")]
     [InlineData("""{"question":"pwd?"}""", "env")]
     [InlineData("""{"question":"pwd?","env":{"os":"Linux"}}""", "env.shell")]
+    [InlineData("""{"question":"sort","env":{"os":"Linux","shell":"bash"},"language":"0123456789012345678901234567890123456789x"}""", "language")]
     public async Task Invalid_requests_are_rejected_before_calling_claude(string json, string field)
     {
         var response = await _http.PostAsync("/api/ask", new StringContent(json, System.Text.Encoding.UTF8, "application/json"));

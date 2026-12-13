@@ -1,6 +1,7 @@
 import { computed, effect, inject, Injectable, signal, untracked } from '@angular/core';
 import { ApiError } from './api';
 import { LocalApi, StoredBoard } from './local-api';
+import { languageColor } from './languages';
 import { Note, NOTE_COLORS, NoteColor, Part } from './models';
 import { local } from './storage';
 import { Toasts } from './toasts';
@@ -19,6 +20,8 @@ export interface NewNote {
   parts?: Part[];
   question?: string;
   origin?: string;
+  /** Set for a code snippet; also picks the note's default color. */
+  language?: string;
 }
 
 export interface ImportResult {
@@ -104,7 +107,8 @@ export class BoardStore {
       memo: '',
       question: input.question ?? '',
       env: input.env,
-      color: 'yellow',
+      language: input.language ?? '',
+      color: input.language ? languageColor(input.language) : 'yellow',
       origin: input.origin ?? '',
       createdAt: now,
       updatedAt: now,
@@ -259,7 +263,7 @@ function messageOf(error: unknown): string {
 }
 
 function matches(note: Note, query: string): boolean {
-  const haystack = [note.label, note.command, note.memo, note.env, note.where, note.question]
+  const haystack = [note.label, note.command, note.memo, note.env, note.language, note.where, note.question]
     .join('\n')
     .toLowerCase();
   return query
@@ -304,6 +308,7 @@ export function toNote(value: unknown): Note | null {
     memo: text(v['memo']),
     question: text(v['question']),
     env: text(v['env']),
+    language: text(v['language']),
     color: NOTE_COLORS.includes(v['color'] as NoteColor) ? (v['color'] as NoteColor) : 'yellow',
     origin: text(v['origin']),
     createdAt,

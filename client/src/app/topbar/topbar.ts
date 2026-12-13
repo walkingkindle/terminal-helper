@@ -46,7 +46,9 @@ export class Topbar {
   }
 
   protected newNote() {
-    const note = this.board.add({ label: '', command: '', env: this.settings.envLabel() });
+    // In code mode a new note is a snippet in the current language, colored like one.
+    const language = this.settings.mode() === 'code' ? this.settings.language() : '';
+    const note = this.board.add({ label: '', command: '', env: language || this.settings.envLabel(), language });
     this.dialog.open(note.id, { editCommand: true });
   }
 

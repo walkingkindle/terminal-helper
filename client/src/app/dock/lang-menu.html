@@ -1,0 +1,49 @@
+<button
+  class="chip"
+  type="button"
+  aria-haspopup="dialog"
+  title="The language code answers are written in"
+  [attr.aria-expanded]="isOpen()"
+  (click)="toggle()"
+>
+  <app-icon name="code" [size]="13" />
+  <span class="chip-label">{{ settings.language() }}</span>
+  <app-icon name="chevron-down" [size]="12" />
+</button>
+
+@if (isOpen()) {
+  <div class="panel menu" role="dialog" aria-label="Programming language">
+    <div class="panel-title">Language</div>
+    <p class="panel-hint">Answers are code in this language, so you never have to say it.</p>
+
+    <div class="langs" role="radiogroup" aria-label="Programming language">
+      @for (lang of languages; track lang.name) {
+        @let on = !custom() && lang.name === settings.language();
+        <button type="button" role="radio" class="lang" [class.on]="on" [attr.aria-checked]="on" (click)="pick(lang.name)">
+          <span class="swatch" [attr.data-color]="lang.color" aria-hidden="true"></span>
+          {{ lang.name }}
+        </button>
+      }
+      <button type="button" role="radio" class="lang" [class.on]="custom()" [attr.aria-checked]="custom()" (click)="other()">
+        Other…
+      </button>
+    </div>
+
+    @if (custom()) {
+      <div class="custom-row">
+        <span class="swatch" [attr.data-color]="color(settings.language())" aria-hidden="true"></span>
+        <input
+          #input
+          class="input custom-lang"
+          placeholder="Which language? e.g. Elixir"
+          [attr.maxlength]="max"
+          [value]="customValue()"
+          (input)="setCustom(input.value)"
+          (keydown)="onCustomKey($event)"
+        />
+      </div>
+    }
+
+    <p class="panel-hint foot-hint">Notes pinned from code answers get the language's color.</p>
+  </div>
+}
