@@ -39,12 +39,15 @@ public sealed class PromptTests
         var verbose = Prompts.Ask(env, verbose: true, language: "Rust");
 
         Assert.Contains("writing Rust", concise);
+        Assert.Contains("Every snippet is Rust", concise);
+        Assert.DoesNotContain("Python", concise);
         Assert.Contains("explanation is \"\" and parts is []", concise);
         Assert.Contains("learn the code", verbose);
         Assert.DoesNotContain("{", verbose);
         Assert.DoesNotContain("{", Prompts.Explain(env, "Rust"));
         Assert.Contains("Rust code", Prompts.Explain(env, "Rust"));
         Assert.StartsWith("Explain this Rust code:", Prompts.ExplainMessage("fn main() {}", "Rust"));
+        Assert.Equal("In C: read a file", Prompts.AskMessage(" read a file ", "C"));
     }
 
     [Fact]
@@ -52,6 +55,7 @@ public sealed class PromptTests
     {
         var env = new EnvironmentInfo("macOS", null, "zsh", null);
         Assert.Equal(Prompts.Ask(env, verbose: false), Prompts.Ask(env, verbose: false, language: "  "));
+        Assert.Equal("list files", Prompts.AskMessage("list files ", "  "));
     }
 
     [Fact]

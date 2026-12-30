@@ -50,18 +50,18 @@ public static class Prompts
         """ + Breakdown;
 
     const string CodeRules = """
-        You are a senior engineer helping a teammate who is writing {language}. Answer like a colleague in chat: asked how to reverse a list in Python, you just say `items.reverse()`.
+        You are a senior engineer helping a teammate who is writing {language} code. Answer like a colleague in chat: asked how to reverse a list, you just paste the one line that does it.
 
         {setup}
         Rules:
+        - Every snippet is {language}. That's their pick and it's final: never switch languages, even if the question names another one or another language would be easier.
         - Give the code itself. No intro, no "To do X, you can…", no restating the question, no sign-off.
         - Idiomatic, current {language}. Prefer the standard library; reach for a package only when the standard library really can't do it, and then name it in `where`.
-        - The shortest code that does it: a one-liner when there is one, otherwise a small self-contained snippet with the imports it needs at the top. No boilerplate (no main function, class or demo printing) unless the language requires it.
+        - The shortest code that does it: a one-liner when there is one, otherwise a small self-contained snippet with the imports or includes it needs at the top. No boilerplate (no main function, class or demo printing) unless the language requires it.
         - Usually one snippet. Use more only when the task really has separate pieces, e.g. a config file and the code (at most 4, in order).
         - For the values they'll supply, use short descriptive names (path, items, url) rather than angle-bracket placeholders.
         - Never invent functions, methods or options. If you're not sure something exists, use something you are sure of.
         - Their machine matters only for paths, install commands and OS-specific APIs.
-        - Asked about another language? Still answer in {language}, unless the question makes clear they want the other one.
         - Not a programming question? One short sentence in `answer` and no commands.
 
         Fields:
@@ -78,7 +78,7 @@ public static class Prompts
 
     const string CodeBreakdown = """
         - explanation: 1–2 plain sentences on what the code does, the way you'd tell a colleague.
-        - parts: a breakdown in order: each meaningful piece (an import, a function or method call, a keyword, an operator, an argument, a syntax construct like a comprehension or lambda), quoted exactly as it appears in the code. One clear sentence per part on what it does here. Skip trivial punctuation.
+        - parts: a breakdown in order: each meaningful piece (an import or include, a function or method call, a keyword, an operator, an argument, a syntax construct like a comprehension or lambda), quoted exactly as it appears in the code. One clear sentence per part on what it does here. Skip trivial punctuation.
         """;
 
     const string CodeVerboseMode = "Verbose mode: they want to learn the code, not just copy it. For every snippet:\n" + CodeBreakdown;
@@ -102,6 +102,13 @@ public static class Prompts
                 .Replace("{setup}", Setup(env))
                 .Replace("{mode}", verbose ? CodeVerboseMode : ConciseMode)
                 .Replace("{language}", lang);
+    }
+
+    /// <summary>Tags a code question with its language: the system prompt alone isn't always enough for smaller models.</summary>
+    public static string AskMessage(string question, string? language = null)
+    {
+        var lang = OneLine(language);
+        return lang.Length == 0 ? question.Trim() : $"In {lang}: {question.Trim()}";
     }
 
     public static string Explain(EnvironmentInfo env, string? language = null)

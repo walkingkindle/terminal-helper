@@ -25,10 +25,10 @@ public sealed class AssistantService(
         var turns = new List<ChatTurn>();
         foreach (var turn in (request.History ?? []).Where(IsUsable).TakeLast(RequestLimits.HistoryTurns))
         {
-            turns.Add(new ChatTurn(ChatRole.User, turn!.Question!.Trim()));
+            turns.Add(new ChatTurn(ChatRole.User, Prompts.AskMessage(turn!.Question!, request.Language)));
             turns.Add(new ChatTurn(ChatRole.Assistant, turn.Answer!.Trim()));
         }
-        turns.Add(new ChatTurn(ChatRole.User, request.Question!.Trim()));
+        turns.Add(new ChatTurn(ChatRole.User, Prompts.AskMessage(request.Question!, request.Language)));
 
         var model = new ModelRequest(Prompts.Ask(request.Env!, request.Verbose, request.Language), turns, "answer", Schemas.Answer, options.Value.MaxTokens);
         return Run(model, "ask", ct);

@@ -84,11 +84,13 @@ public sealed class AssistantEndpointTests : IDisposable
     [Fact]
     public async Task A_language_asks_for_code_in_that_language()
     {
-        await PostStream("/api/ask", new { question = "reverse a list", env = Arch, verbose = false, language = "Python" });
+        await PostStream("/api/ask", new { question = "reverse a list", env = Arch, verbose = false, language = "C" });
 
-        var system = Assert.Single(_factory.Upstream.Requests).RootElement.GetProperty("system").GetString()!;
-        Assert.Contains("writing Python", system);
+        var request = Assert.Single(_factory.Upstream.Requests).RootElement;
+        var system = request.GetProperty("system").GetString()!;
+        Assert.Contains("writing C code", system);
         Assert.DoesNotContain("at their terminal", system);
+        Assert.Equal("In C: reverse a list", request.GetProperty("messages")[0].GetProperty("content").GetString());
     }
 
     [Fact]
